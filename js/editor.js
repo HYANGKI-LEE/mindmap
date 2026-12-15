@@ -15,7 +15,7 @@ let saveTimer = null;
 const byId = new Map(), parentOf = new Map();
 
 const NOTE_SVG = '<svg viewBox="0 0 14 14" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.3"><rect x="2" y="1.5" width="10" height="11" rx="1.5"/><path d="M4.5 5h5M4.5 7.5h5M4.5 10h3"/></svg>';
-const COLORS = ['#ffffff', '#f1f3f5', '#adb5bd', '#495057', '#212529', '#e03131', '#f76707', '#f59f00', '#2f9e44', '#0c8599', '#1971c2', '#7048e8', '#c2255c', '#ffe066', '#b2f2bb', '#a5d8ff', '#d0bfff', '#ffc9c9'];
+const COLORS = ['#ffffff', '#f3f4f6', '#c4c9d1', '#6b7280', '#16181d', '#ff7272', '#ffa36b', '#ffd479', '#97d3b4', '#8ae2d8', '#7cc8f8', '#dc94ea', '#ffe3e3', '#ffeddf', '#fff3d6', '#e6f5ed', '#e3f3fe', '#f7e6fa'];
 
 export const isOpen = () => !!map;
 
@@ -808,7 +808,7 @@ function buildPanel() {
       <h4>테마</h4>
       <div class="themes">${Object.entries(THEMES).map(([k, t]) => `
         <button class="theme" data-theme="${k}" style="background:${t.bg}">
-          <span class="dots">${[t.root.fill, ...t.palette.slice(0, 3)].map((c) => `<i style="background:${c}"></i>`).join('')}</span>
+          <span class="dots">${(t.palette.length > 1 ? t.palette.slice(0, 5) : [t.root.fill, t.main.fill, t.sub.fill]).map((c) => `<i style="background:${c}"></i>`).join('')}</span>
           <span class="tname" style="color:${k === 'dark' ? '#eee' : '#333'}">${t.name}</span>
         </button>`).join('')}
       </div>

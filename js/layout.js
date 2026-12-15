@@ -5,44 +5,44 @@ export const FONT = '"Pretendard","Malgun Gothic","맑은 고딕","Apple SD Goth
 
 export const THEMES = {
   classic: {
-    name: '클래식', bg: '#ffffff',
-    palette: ['#e8590c', '#1c7ed6', '#2f9e44', '#ae3ec9', '#f08c00', '#0c8599', '#d6336c', '#5c7cfa'],
-    root: { fill: '#243b55', color: '#ffffff', shape: 'rounded', fontSize: 22, bold: true },
-    main: { fill: '@branch', color: '#ffffff', shape: 'rounded', fontSize: 16 },
-    sub: { fill: 'none', color: '#2b2b2b', shape: 'underline', fontSize: 14 },
+    name: '소프트', bg: '#ffffff',
+    palette: ['#ff7272', '#ffa36b', '#97d3b4', '#8ae2d8', '#7cc8f8', '#dc94ea'],
+    root: { fill: '#ffffff', color: '#16181d', shape: 'rounded', fontSize: 24, bold: true, border: '#c4c9d1' },
+    main: { fill: '@branch', color: '#16181d', shape: 'rounded', fontSize: 17 },
+    sub: { fill: '@tint', color: '@ink', shape: 'rounded', fontSize: 14 },
     line: '@branch',
   },
   pastel: {
-    name: '파스텔', bg: '#fbfaf7',
-    palette: ['#ff8787', '#74c0fc', '#69db7c', '#fcc419', '#b197fc', '#38d9a9', '#ffa94d'],
-    root: { fill: '#495057', color: '#ffffff', shape: 'pill', fontSize: 22, bold: true },
-    main: { fill: '@light', color: '#343a40', shape: 'pill', fontSize: 16 },
-    sub: { fill: 'none', color: '#495057', shape: 'underline', fontSize: 14 },
+    name: '모래', bg: '#fbf9f5',
+    palette: ['#d99a86', '#e0b780', '#a9bb94', '#8fb5b3', '#94a9cb', '#b9a0c4'],
+    root: { fill: '#4b4742', color: '#fbf9f5', shape: 'rounded', fontSize: 24, bold: true },
+    main: { fill: '@branch', color: '#2b2825', shape: 'rounded', fontSize: 17 },
+    sub: { fill: '@tint', color: '@ink', shape: 'rounded', fontSize: 14 },
     line: '@branch',
   },
   dark: {
-    name: '다크', bg: '#1f2128',
-    palette: ['#ff922b', '#4dabf7', '#69db7c', '#da77f2', '#ffd43b', '#3bc9db', '#f783ac'],
-    root: { fill: '#f1f3f5', color: '#1f2128', shape: 'rounded', fontSize: 22, bold: true },
-    main: { fill: '#2c2f38', color: '#f1f3f5', shape: 'rounded', fontSize: 16, border: '@branch' },
-    sub: { fill: 'none', color: '#dee2e6', shape: 'underline', fontSize: 14 },
+    name: '다크', bg: '#1e2026',
+    palette: ['#f58a8a', '#f5b183', '#9fd6b8', '#8bdad2', '#8ac6ee', '#d3a0e0'],
+    root: { fill: '#f3f4f6', color: '#1e2026', shape: 'rounded', fontSize: 24, bold: true },
+    main: { fill: '@branch', color: '#1e2026', shape: 'rounded', fontSize: 17 },
+    sub: { fill: '@dim', color: '#e6e8ec', shape: 'rounded', fontSize: 14 },
     line: '@branch',
   },
   business: {
-    name: '비즈니스', bg: '#ffffff',
-    palette: ['#1864ab'],
-    root: { fill: '#1864ab', color: '#ffffff', shape: 'rect', fontSize: 22, bold: true },
-    main: { fill: '#e7f1fb', color: '#1864ab', shape: 'rect', fontSize: 16, border: '#1864ab' },
-    sub: { fill: 'none', color: '#212529', shape: 'none', fontSize: 14 },
-    line: '#7a9cc6',
+    name: '블루', bg: '#ffffff',
+    palette: ['#7fa8d9'],
+    root: { fill: '#2f4a6d', color: '#ffffff', shape: 'rounded', fontSize: 24, bold: true },
+    main: { fill: '#a9c6e8', color: '#1b2c42', shape: 'rounded', fontSize: 17 },
+    sub: { fill: '#edf3fa', color: '#2a4362', shape: 'rounded', fontSize: 14 },
+    line: '@branch',
   },
   mono: {
     name: '모노', bg: '#ffffff',
-    palette: ['#222222'],
-    root: { fill: '#ffffff', color: '#111111', shape: 'rounded', fontSize: 22, bold: true, border: '#111111' },
-    main: { fill: '#ffffff', color: '#111111', shape: 'rounded', fontSize: 16, border: '#111111' },
-    sub: { fill: 'none', color: '#111111', shape: 'underline', fontSize: 14 },
-    line: '#111111',
+    palette: ['#a3a8b0'],
+    root: { fill: '#2b2e34', color: '#ffffff', shape: 'rounded', fontSize: 24, bold: true },
+    main: { fill: '#d9dce1', color: '#1f2227', shape: 'rounded', fontSize: 17 },
+    sub: { fill: '#f3f4f6', color: '#3a3e46', shape: 'rounded', fontSize: 14 },
+    line: '@branch',
   },
 };
 
@@ -60,23 +60,25 @@ export function mix(a, b, t) {
   return '#' + A.map((v, i) => Math.round(v + (B[i] - v) * t).toString(16).padStart(2, '0')).join('');
 }
 
-function resolveColor(v, bc) {
+function resolveColor(v, bc, bg) {
   if (v === '@branch') return bc;
-  if (v === '@light') return mix(bc, '#ffffff', 0.62);
+  if (v === '@tint') return mix(bc, '#ffffff', 0.79); // 연한 배경
+  if (v === '@ink') return mix(bc, '#1a1216', 0.72); // 같은 계열의 진한 글자색
+  if (v === '@dim') return mix(bc, bg, 0.8); // 어두운 테마의 배경
   return v;
 }
 
 export function resolveStyle(theme, node, depth, bc) {
   const base = depth === 0 ? theme.root : depth === 1 ? theme.main : theme.sub;
   const s = {
-    fill: resolveColor(base.fill, bc),
-    color: resolveColor(base.color, bc),
+    fill: resolveColor(base.fill, bc, theme.bg),
+    color: resolveColor(base.color, bc, theme.bg),
     shape: base.shape,
     fontSize: base.fontSize,
     bold: !!base.bold,
     italic: false,
-    border: base.border ? resolveColor(base.border, bc) : null,
-    line: resolveColor(theme.line, bc),
+    border: base.border ? resolveColor(base.border, bc, theme.bg) : null,
+    line: resolveColor(theme.line, bc, theme.bg),
   };
   const o = node.style || {};
   for (const k of Object.keys(s)) if (o[k] !== undefined && o[k] !== null && o[k] !== '') s[k] = o[k];
@@ -120,7 +122,8 @@ export function measureNode(node, s, depth) {
   tw = Math.ceil(tw) + 4;
   const lh = Math.round(s.fontSize * 1.4);
   let [px, py] = PAD[s.shape] || PAD.rounded;
-  if (depth === 0) { px += 10; py += 5; }
+  if (depth === 0) { px += 14; py += 8; }
+  else if (depth > 1 && s.shape !== 'underline' && s.shape !== 'none') { px -= 5; py -= 3; }
   const noteW = node.note ? 20 : 0;
   const w = Math.round(Math.max(tw, s.fontSize * 1.6) + px * 2 + noteW);
   const h = Math.round(lines.length * lh + py * 2);
