@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>생각지도</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%233b6cf6'/%3E%3Cpath d='M12 16 C17 16 17 9 23 9 M12 16 C17 16 17 23 23 23 M12 16 H23' stroke='white' stroke-width='2.2' fill='none' stroke-linecap='round'/%3E%3Ccircle cx='10' cy='16' r='3.5' fill='white'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<section id="home" class="view" hidden>
+  <header class="home-head">
+    <div class="brand">
+      <svg class="logo" viewBox="0 0 32 32"><rect width="32" height="32" rx="8" fill="#3b6cf6"/><path d="M12 16 C17 16 17 9 23 9 M12 16 C17 16 17 23 23 23 M12 16 H23" stroke="white" stroke-width="2.2" fill="none" stroke-linecap="round"/><circle cx="10" cy="16" r="3.5" fill="white"/></svg>
+      생각지도
+    </div>
+    <div class="home-actions">
+      <button id="btnImport" class="btn" title="XMind(.xmind), JSON, Markdown, 텍스트 파일">가져오기</button>
+      <button id="btnBackup" class="btn">전체 백업</button>
+      <button id="btnNew" class="btn primary">+ 새 마인드맵</button>
+      <input type="file" id="fileImport" accept=".xmind,.json,.md,.markdown,.txt" multiple hidden>
+    </div>
+  </header>
+  <div class="home-bar">
+    <div class="tabs">
+      <button class="tab active" data-tab="all">내 마인드맵 <span id="cntAll" class="cnt"></span></button>
+      <button class="tab" data-tab="trash">휴지통 <span id="cntTrash" class="cnt"></span></button>
+      <button id="btnEmptyTrash" class="btn small" hidden>휴지통 비우기</button>
+    </div>
+    <div class="filters">
+      <input id="search" type="search" placeholder="제목·중심 주제 검색">
+      <select id="sort">
+        <option value="modified">최근 수정순</option>
+        <option value="created">만든 날짜순</option>
+        <option value="name">이름순</option>
+      </select>
+    </div>
+  </div>
+  <div id="grid" class="grid"></div>
+  <div id="empty" class="empty" hidden></div>
+  <footer class="home-foot" id="storageInfo"></footer>
+</section>
+
+<section id="editor" class="view" hidden>
+  <header class="toolbar">
+    <button class="tb" id="tbHome" title="홈으로">
+      <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12.5 4.5 7 10l5.5 5.5"/></svg>홈
+    </button>
+    <input id="mapTitle" class="title-input" maxlength="120" spellcheck="false" title="마인드맵 이름">
+    <span class="sep"></span>
+    <button class="tb icon" id="tbUndo" title="실행 취소 (Ctrl+Z)"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M7 5 3.5 8.5 7 12"/><path d="M4 8.5h8a4.5 4.5 0 0 1 0 9H9"/></svg></button>
+    <button class="tb icon" id="tbRedo" title="다시 실행 (Ctrl+Y)"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M13 5l3.5 3.5L13 12"/><path d="M16 8.5H8a4.5 4.5 0 0 0 0 9h3"/></svg></button>
+    <span class="sep"></span>
+    <button class="tb" id="tbSibling" title="같은 단계 주제 추가 (Enter)"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="3" width="10" height="5" rx="1.5"/><rect x="3" y="12" width="10" height="5" rx="1.5" stroke-dasharray="2 1.5"/></svg>주제</button>
+    <button class="tb" id="tbChild" title="하위 주제 추가 (Tab)"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="2" y="7.5" width="7" height="5" rx="1.5"/><rect x="12" y="7.5" width="6" height="5" rx="1.5" stroke-dasharray="2 1.5"/><path d="M9 10h3"/></svg>하위 주제</button>
+    <button class="tb" id="tbDelete" title="삭제 (Delete)"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 6h12M8 6V4h4v2M6 6l.7 10h6.6L14 6"/></svg>삭제</button>
+    <button class="tb" id="tbFold" title="접기/펼치기 (Ctrl+/)"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="10" cy="10" r="6.5"/><path d="M7 10h6"/></svg>접기</button>
+    <span class="grow"></span>
+    <button class="tb icon" id="tbZoomOut" title="축소 (Ctrl+-)"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M5 10h10"/></svg></button>
+    <button class="tb zoom-label" id="zoomLabel" title="100%로">100%</button>
+    <button class="tb icon" id="tbZoomIn" title="확대 (Ctrl+=)"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M5 10h10M10 5v10"/></svg></button>
+    <button class="tb icon" id="tbFit" title="화면에 맞추기 (Ctrl+0)"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 7V3h4M13 3h4v4M17 13v4h-4M7 17H3v-4"/></svg></button>
+    <span class="sep"></span>
+    <div class="menu-wrap">
+      <button class="tb" id="tbExport">내보내기 ▾</button>
+      <div class="popmenu menu-down" id="exportMenu" hidden>
+        <button data-ex="png">PNG 이미지</button>
+        <button data-ex="md">Markdown (.md)</button>
+        <button data-ex="json">백업 파일 (.json)</button>
+      </div>
+    </div>
+    <button class="tb icon" id="tbHelp" title="단축키 (?)"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="2" y="5" width="16" height="10" rx="2"/><path d="M5 8h1M8 8h1M11 8h1M14 8h1M6 12h8"/></svg></button>
+    <button class="tb on" id="tbPanel" title="스타일 패널"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="3" width="14" height="14" rx="2"/><path d="M12 3v14"/></svg>스타일</button>
+  </header>
+  <div class="editor-body">
+    <div id="viewport" class="viewport">
+      <div id="world">
+        <svg id="edges"></svg>
+        <div id="nodes"></div>
+        <textarea id="ime" spellcheck="false" autocomplete="off" aria-label="주제 편집"></textarea>
+      </div>
+      <div class="hint">Tab 하위 주제 · Enter 주제 · 더블클릭/F2 편집 · 드래그로 이동 · Ctrl+휠 확대</div>
+    </div>
+    <aside id="panel" class="panel"></aside>
+  </div>
+</section>
+
+<div id="help" class="modal" hidden>
+  <div class="modal-box">
+    <div class="modal-head"><h3>단축키</h3><button class="close" title="닫기">✕</button></div>
+    <div class="keys">
+      <kbd>Tab</kbd><span>하위 주제 추가</span>
+      <kbd>Enter</kbd><span>아래에 같은 단계 주제 추가</span>
+      <kbd>Shift+Enter</kbd><span>위에 같은 단계 주제 추가</span>
+      <kbd>Ctrl+Enter</kbd><span>상위 주제 끼워넣기</span>
+      <kbd>그냥 타이핑</kbd><span>선택한 주제 글자 바꾸기</span>
+      <kbd>F2 / Space / 더블클릭</kbd><span>글자 편집 (편집 중 Shift+Enter 줄바꿈)</span>
+      <kbd>Delete</kbd><span>삭제</span>
+      <kbd>방향키</kbd><span>주제 이동</span>
+      <kbd>Alt+↑/↓</kbd><span>순서 바꾸기</span>
+      <kbd>Ctrl+/</kbd><span>접기 / 펼치기</span>
+      <kbd>Ctrl+C / X / V</kbd><span>복사 / 잘라내기 / 붙여넣기 (들여쓴 텍스트도 붙여넣기 가능)</span>
+      <kbd>Ctrl+D</kbd><span>복제</span>
+      <kbd>Ctrl+Z / Ctrl+Y</kbd><span>실행 취소 / 다시 실행</span>
+      <kbd>Ctrl+클릭</kbd><span>여러 개 선택</span>
+      <kbd>Ctrl+A</kbd><span>전체 선택</span>
+      <kbd>Ctrl+휠, Ctrl+= / -</kbd><span>확대 / 축소</span>
+      <kbd>Ctrl+0</kbd><span>화면에 맞추기</span>
+      <kbd>Home</kbd><span>중심 주제로</span>
+      <kbd>빈 곳 드래그, 휠</kbd><span>화면 이동</span>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast"></div>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
