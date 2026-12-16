@@ -594,7 +594,8 @@ function startNodeDrag(e, id, multi) {
         }
       }
       target = tid;
-      zone = z;
+      // 왼쪽 주요 주제는 아래→위 순서라서 화면의 위/아래와 앞/뒤가 반대
+      zone = L.info.get(tid).flip && z !== 'child' ? (z === 'before' ? 'after' : 'before') : z;
       el.classList.add('drop-' + z);
     }
   };
@@ -678,8 +679,11 @@ export function onKey(e) {
     return;
   }
   if (e.altKey) {
-    if (k === 'ArrowUp' || k === 'ArrowLeft') { stop(); moveSibling(-1); }
-    else if (k === 'ArrowDown' || k === 'ArrowRight') { stop(); moveSibling(1); }
+    const flip = L.info.get(primary())?.flip;
+    if (k === 'ArrowUp') { stop(); moveSibling(flip ? 1 : -1); }
+    else if (k === 'ArrowDown') { stop(); moveSibling(flip ? -1 : 1); }
+    else if (k === 'ArrowLeft') { stop(); moveSibling(-1); }
+    else if (k === 'ArrowRight') { stop(); moveSibling(1); }
     return;
   }
   switch (k) {

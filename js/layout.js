@@ -212,7 +212,9 @@ export function computeLayout(map) {
       else { toLeft = true; left.push(k); }
     }
     placeKidsH(root, right, 1);
-    placeKidsH(root, left, -1);
+    // 시계방향: 오른쪽은 위→아래, 왼쪽은 아래→위
+    for (const k of left) k.flip = true;
+    placeKidsH(root, left.reverse(), -1);
   }
 
   const anchorY = (it) => (it.s.shape === 'underline' ? it.y + it.h : it.y + it.h / 2);
